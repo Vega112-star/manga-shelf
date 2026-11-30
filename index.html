@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>本棚</title>
+
+  <!-- iPhone / iPad スタンドアロン（全画面）＆ アイコン設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="俺の本棚">
+  <link rel="apple-touch-icon" href="./icon.png">
+
+  <!-- Android / PC ブラウザ用マニフェスト＆ファビコン -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <meta name="theme-color" content="#3a2212">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #3a2212;
+    }
+    /* iPhoneのノッチ・ダイナミックアイランド領域の背景色をヘッダーと統一 */
+    .safe-top {
+      width: 100%;
+      height: env(safe-area-inset-top, 0px);
+      background: #4a2e1b;
+    }
+    iframe#app-frame {
+      width: 100%;
+      height: calc(100% - env(safe-area-inset-top, 0px));
+      border: none;
+      display: block;
+      background: #ebe5dc;
+    }
+  </style>
+</head>
+<body>
+  <div class="safe-top"></div>
+  <!-- ★下の src に GAS のウェブアプリURL（/exec）を設定 -->
+  <iframe
+    id="app-frame"
+    src="https://script.google.com/macros/s/AKfycbyOgOUtSd2fzc6JOPx8KUw3MkYG4L9iGlcRNXQtUdp6H1DfCRphp5uCW6CXCvDgNpPcnw/exec"
+    allow="clipboard-read; clipboard-write"
+  ></iframe>
+
+  <script>
+    // Android Chrome でブラウザ枠なしの単体アプリ（WebAPK）としてインストール可能にする
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>
+

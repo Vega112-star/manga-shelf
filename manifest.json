@@ -1,0 +1,20 @@
+{
+  "name": "本棚 - 漫画コレクション管理",
+  "short_name": "本棚",
+  "description": "漫画の所持巻・抜け巻・新刊を管理する本棚アプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3a2212",
+  "theme_color": "#3a2212",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
