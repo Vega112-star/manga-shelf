@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>本棚</title>
+  <title>俺の本棚</title>
 
   <!-- iPhone / iPad スタンドアロン（全画面）＆ アイコン設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,45 +17,1057 @@
   <meta name="theme-color" content="#3a2212">
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0 0 90px 0;
+      background-color: #ebe5dc;
+      background-image: radial-gradient(#dcd3c6 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #292524;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(180deg, #4a2e1b 0%, #3a2212 100%);
+      color: #fef3c7;
+      border-bottom: 3px solid #26150a;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    header h1 {
+      margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.04em;
+      display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-primary {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #fff; border: 1px solid #b45309;
+      font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+      cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-refresh {
+      background: rgba(255,255,255,0.14); color: #fef3c7; border: 1px solid rgba(254,243,199,0.3);
+      font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .control-bar {
+      max-width: 1100px; margin: 0 auto;
+      padding: 12px 16px 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; align-items: center; }
+    .filter-tab {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid #c7b9a5; background: rgba(255,255,255,0.85); color: #57534e;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    .filter-tab.active {
+      background: #4a2e1b; color: #fef3c7; border-color: #4a2e1b;
+      box-shadow: 0 2px 4px rgba(74,46,27,0.25);
+    }
+    .pub-select {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid #c7b9a5; background: rgba(255,255,255,0.9); color: #44403c;
+      outline: none; cursor: pointer; max-width: 140px;
+    }
+
+    .view-toggle {
+      display: flex; background: rgba(255,255,255,0.7); border: 1px solid #c7b9a5;
+      border-radius: 999px; padding: 2px;
+    }
+    .view-btn {
+      border: none; background: transparent; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: #57534e; cursor: pointer;
+    }
+    .view-btn.active { background: #4a2e1b; color: #fef3c7; }
+
+    #error-box {
+      display: none; max-width: 1068px; margin: 8px auto 12px; padding: 12px;
+      background: #fff1f2; border: 1px solid #fda4af; color: #be123c;
+      font-size: 12px; border-radius: 12px;
+    }
+    #loader { text-align: center; padding: 50px 16px; color: #78716c; font-size: 14px; font-weight: 700; }
+
+    /* 木製本棚 */
+    .bookshelf-wrapper { max-width: 1100px; margin: 4px auto 0; padding: 0 12px; }
+    .bookshelf-cabinet {
+      background: #2b1a0e; border: 6px solid #4a2e1b; border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28), inset 0 0 30px rgba(0,0,0,0.6);
       overflow: hidden;
-      background-color: #3a2212;
     }
-    /* iPhoneのノッチ・ダイナミックアイランド領域の背景色をヘッダーと統一 */
-    .safe-top {
-      width: 100%;
-      height: env(safe-area-inset-top, 0px);
-      background: #4a2e1b;
+    .shelf-row {
+      position: relative; padding: 22px 16px 0 16px;
+      background: linear-gradient(180deg, rgba(18,10,5,0.65) 0%, rgba(43,26,14,0.2) 35%, rgba(0,0,0,0.35) 100%);
+      display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 14px; align-items: end;
     }
-    iframe#app-frame {
-      width: 100%;
-      height: calc(100% - env(safe-area-inset-top, 0px));
-      border: none;
-      display: block;
-      background: #ebe5dc;
+    .shelf-plank {
+      height: 38px;
+      background: linear-gradient(180deg, #8c5832 0%, #6e4222 45%, #4a2b14 100%);
+      border-top: 2px solid #a86e43; border-bottom: 3px solid #261407;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.45);
+      display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 14px;
+      padding: 5px 16px 0 16px; align-items: start;
     }
+    .book-slot {
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .book-slot:hover { transform: translateY(-6px); }
+    .book-slot:active { transform: scale(0.97); }
+    .book-3d {
+      position: relative; width: 100%; max-width: 124px; aspect-ratio: 1 / 1.42;
+      border-radius: 3px 6px 6px 3px;
+      box-shadow:
+        inset 4px 0 6px rgba(255,255,255,0.28), inset -2px 0 4px rgba(0,0,0,0.35),
+        4px 0 0 #f5f5f4, 5px 0 0 #d6d3d1, 7px 0 0 #e7e5e4, 8px 2px 10px rgba(0,0,0,0.65);
+      background: #1c1917; overflow: hidden;
+    }
+    .book-3d::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 7px; width: 2px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.45), rgba(255,255,255,0.2));
+      pointer-events: none;
+    }
+    .book-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book-fallback-cover {
+      width: 100%; height: 100%; padding: 12px 10px 10px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff; background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+    .book-fallback-title {
+      font-size: 12px; font-weight: 800; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+    .book-fallback-vol { font-size: 10px; font-weight: 700; opacity: 0.85; align-self: flex-end; }
+    .book-sticky {
+      position: absolute; top: 6px; right: -2px; z-index: 5;
+      font-size: 10px; font-weight: 800; padding: 2px 7px;
+      border-radius: 4px 0 0 4px; box-shadow: -1px 2px 4px rgba(0,0,0,0.4);
+    }
+    .sticky-missing { background: #e11d48; color: #fff; }
+    .sticky-unbought { background: #f59e0b; color: #fff; }
+    .sticky-soon { background: #0284c7; color: #fff; }
+    .sticky-done { background: #10b981; color: #fff; }
+
+    .book-caption-overlay {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(12,10,9,0.9) 42%, rgba(12,10,9,0.97) 100%);
+      padding: 18px 6px 5px 10px; color: #fafaf9;
+    }
+    .book-cap-pub {
+      font-size: 9px; font-weight: 700; color: #fcd34d;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 1px;
+    }
+    .book-cap-title {
+      font-size: 11px; font-weight: 700; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .book-cap-sub {
+      font-size: 10px; color: #d6d3d1; margin-top: 2px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .plank-label-wrap { display: flex; justify-content: center; }
+    .plank-btn {
+      width: 100%; max-width: 124px; background: #fefce8; color: #1c1917;
+      border: 1px solid #d6d3d1; border-radius: 4px;
+      font-size: 11px; font-weight: 800; padding: 4px 4px;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .plank-btn:active { transform: scale(0.95); }
+    .plank-btn.missing { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    .plank-btn.unbought { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .plank-btn.done {
+      background: rgba(255,255,255,0.18); color: #e7e5e4; border-color: rgba(255,255,255,0.2);
+      font-weight: 600;
+    }
+
+    /* リスト表示 */
+    .list-container {
+      max-width: 800px; margin: 0 auto; padding: 0 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card {
+      background: #fff; padding: 12px; border-radius: 16px;
+      border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .cover { width: 48px; height: 64px; object-fit: cover; border-radius: 6px; background: #e2e8f0; flex-shrink: 0; }
+    .no-cover {
+      width: 48px; height: 64px; border-radius: 6px;
+      background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+      display: flex; align-items: center; justify-content: center;
+      color: #4338ca; font-size: 18px; font-weight: 800; flex-shrink: 0;
+    }
+    .card-body { flex: 1; min-width: 0; }
+    .badge-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge-ok { background: #d1fae5; color: #047857; }
+    .badge-missing { background: #ffe4e6; color: #be123c; }
+    .badge-unbought { background: #fef3c7; color: #b45309; }
+    .badge-soon { background: #e0f2fe; color: #0369a1; }
+    .badge-done { background: #e2e8f0; color: #334155; }
+    .badge-pub { background: #f3e8ff; color: #6b21a8; }
+    .release-date { font-size: 11px; color: #94a3b8; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 12px; color: #475569; margin-top: 3px; }
+    .missing-alert { font-size: 11px; font-weight: 700; color: #e11d48; margin-top: 3px; }
+    .btn-quick {
+      background: #4f46e5; color: #fff; border: none; font-size: 12px; font-weight: 700;
+      padding: 10px 12px; border-radius: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-quick.missing { background: #e11d48; }
+    .btn-quick.done { background: #94a3b8; }
+
+    /* モーダル */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.6); align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+    .modal-panel {
+      background: #fff; width: 100%; max-width: 440px;
+      border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)) 20px;
+      max-height: 92vh; display: flex; flex-direction: column;
+    }
+    @media (min-width: 640px) { .modal-panel { border-radius: 20px; padding: 20px; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .btn-close { background: none; border: none; font-size: 24px; line-height: 1; color: #94a3b8; cursor: pointer; }
+    .isbn-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 14px;
+    }
+    .isbn-row { display: flex; gap: 6px; margin-top: 6px; }
+    .btn-isbn {
+      background: #0f172a; color: #fff; border: none; font-size: 12px; font-weight: 700;
+      padding: 0 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-isbn:disabled { opacity: 0.6; }
+    .form-group { margin-bottom: 12px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    .input-box {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 9px 11px; font-size: 14px; outline: none; background: #fff;
+    }
+    .input-box:focus { border-color: #4f46e5; }
+    .url-preview-row { display: flex; gap: 8px; align-items: center; }
+    .mini-thumb {
+      width: 34px; height: 46px; object-fit: cover; border-radius: 4px;
+      background: #f1f5f9; border: 1px solid #e2e8f0; flex-shrink: 0;
+    }
+    .check-row {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      font-size: 13px; font-weight: 700; color: #334155; cursor: pointer; margin-top: 8px;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: #4f46e5; }
+    .modal-footer { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid #e2e8f0; margin-top: 8px; }
+    .btn-sec {
+      flex: 1; background: #f1f5f9; color: #475569; border: none;
+      font-size: 13px; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer;
+    }
+    .btn-submit {
+      flex: 1; background: #4f46e5; color: #fff; border: none;
+      font-size: 13px; font-weight: 700; padding: 11px; border-radius: 12px; cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.6; }
+
+    .legend { display: flex; gap: 12px; font-size: 11px; color: #475569; background: #f8fafc; padding: 8px; border-radius: 8px; margin-bottom: 10px; }
+    .legend span { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    #volume-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; overflow-y: auto; padding: 4px 0; max-height: 175px; }
+    .tile {
+      padding: 10px 0; border-radius: 10px; font-size: 14px; font-weight: 700;
+      border: none; background: #f1f5f9; color: #64748b; cursor: pointer;
+    }
+    .tile.owned { background: #10b981; color: #fff; }
+    .tile.missing { background: #fff1f2; color: #be123c; border: 2px solid #f43f5e; }
   </style>
 </head>
 <body>
-  <div class="safe-top"></div>
-  <!-- ★下の src に GAS のウェブアプリURL（/exec）を設定 -->
-  <iframe
-    id="app-frame"
-    src="https://script.google.com/macros/s/AKfycbyOgOUtSd2fzc6JOPx8KUw3MkYG4L9iGlcRNXQtUdp6H1DfCRphp5uCW6CXCvDgNpPcnw/exec"
-    allow="clipboard-read; clipboard-write"
-  ></iframe>
+
+  <header>
+    <h1>🪵 俺の本棚</h1>
+    <div class="header-actions">
+      <button type="button" id="btn-refresh-all" class="btn-refresh">🔄 最新刊更新</button>
+      <button type="button" id="btn-open-add" class="btn-primary">＋ 作品追加</button>
+    </div>
+  </header>
+
+  <div class="control-bar">
+    <div class="tabs">
+      <button type="button" data-filter="ALL" class="filter-tab active">すべて</button>
+      <button type="button" data-filter="ACTION" class="filter-tab">買うべき巻あり</button>
+      <button type="button" data-filter="MISSING" class="filter-tab">歯抜けのみ</button>
+      <button type="button" data-filter="COMPLETED" class="filter-tab">完結済</button>
+      <select id="pub-filter" class="pub-select" title="出版社で絞り込み">
+        <option value="ALL">🏢 全出版社</option>
+      </select>
+    </div>
+
+    <div class="view-toggle">
+      <button type="button" id="btn-view-shelf" class="view-btn active">🪵 本棚</button>
+      <button type="button" id="btn-view-list" class="view-btn">📋 リスト</button>
+    </div>
+  </div>
+
+  <div id="error-box"></div>
+  <div id="loader">本棚を整理中...</div>
+  <main id="manga-container"></main>
+
+  <!-- 詳細・巻数グリッド＆編集モーダル -->
+  <div id="grid-modal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title"></h2>
+          <div id="modal-summary" style="font-size:12px;color:#64748b;margin-top:2px;"></div>
+        </div>
+        <button type="button" id="btn-close-grid" class="btn-close">&times;</button>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#10b981;"></i>所持</span>
+        <span><i class="dot" style="background:#fff1f2;border:2px solid #f43f5e;"></i>途中抜け</span>
+        <span><i class="dot" style="background:#f1f5f9;"></i>未購入</span>
+      </div>
+
+      <div id="volume-grid"></div>
+
+      <div style="margin-top:8px;text-align:right;">
+        <button type="button" id="btn-extra-tile" style="background:#f1f5f9;border:none;font-size:11px;font-weight:700;color:#475569;padding:6px 10px;border-radius:8px;cursor:pointer;">
+          ＋ 巻数タイルを5巻分増やす
+        </button>
+      </div>
+
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;overflow-y:auto;">
+        <div class="form-row-2">
+          <div>
+            <div class="form-label"><span>現在の最新巻</span></div>
+            <input type="number" id="edit-latest-vol" class="input-box" min="1">
+          </div>
+          <div>
+            <div class="form-label"><span>最新/次巻 発売日</span></div>
+            <input type="date" id="edit-release-date" class="input-box">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <div class="form-label"><span>出版社</span></div>
+            <input type="text" id="edit-publisher" class="input-box" placeholder="例：集英社">
+          </div>
+          <div>
+            <div class="form-label"><span>基準ISBNコード</span></div>
+            <input type="text" id="edit-base-isbn" class="input-box" placeholder="9784..." inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px;">
+          <div class="form-label">
+            <span>表紙画像URL（任意）</span>
+            <button type="button" id="btn-clear-edit-cover" style="background:none;border:none;color:#64748b;font-size:11px;cursor:pointer;">クリア</button>
+          </div>
+          <div class="url-preview-row">
+            <img id="edit-cover-preview" class="mini-thumb" src="" style="display:none;">
+            <input type="url" id="edit-cover-url" class="input-box" placeholder="https://...">
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="edit-is-completed">
+          <span>🏁 この作品は完結済み（自動新刊チェック対象外）</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-delete-manga" style="background:#fff1f2;color:#e11d48;border:none;font-size:12px;font-weight:700;padding:11px 12px;border-radius:12px;cursor:pointer;">削除</button>
+        <button type="button" id="btn-save-grid" class="btn-submit">変更を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新規追加モーダル -->
+  <div id="add-modal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>本棚に新しい漫画を追加</h2>
+        <button type="button" id="btn-close-add" class="btn-close">&times;</button>
+      </div>
+
+      <div style="overflow-y:auto;flex:1;">
+        <div class="isbn-box">
+          <div style="font-size:11px;font-weight:700;color:#334155;">📖 書籍コード（ISBN）から自動入力＆出版社特定</div>
+          <div class="isbn-row">
+            <input type="text" id="new-isbn" class="input-box" placeholder="例：9784088820712" inputmode="numeric">
+            <button type="button" id="btn-lookup-isbn" class="btn-isbn">取得</button>
+          </div>
+          <div id="isbn-status" style="font-size:11px;color:#4f46e5;margin-top:5px;display:none;"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label"><span>作品タイトル *</span></div>
+          <input type="text" id="new-title" class="input-box" placeholder="例：腐男子家族">
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <div class="form-label">
+              <span>所持している巻</span>
+              <button type="button" id="btn-fill-all" style="display:none;background:#eef2ff;color:#4f46e5;border:none;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;cursor:pointer;">全巻</button>
+            </div>
+            <input type="text" id="new-owned" class="input-box" placeholder="例：1-7">
+          </div>
+          <div>
+            <div class="form-label"><span>出版社（自動/手動）</span></div>
+            <input type="text" id="new-publisher" class="input-box" placeholder="例：集英社">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <div class="form-label"><span>最新巻（空欄で自動）</span></div>
+            <input type="number" id="new-latest-vol" class="input-box" placeholder="自動取得" min="1">
+          </div>
+          <div>
+            <div class="form-label"><span>発売日（空欄で自動）</span></div>
+            <input type="date" id="new-release-date" class="input-box">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label"><span>表紙画像URL（任意）</span></div>
+          <div class="url-preview-row">
+            <img id="new-cover-preview" class="mini-thumb" src="" style="display:none;">
+            <input type="url" id="new-cover-url" class="input-box" placeholder="https://...">
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="new-is-completed">
+          <span>🏁 すでに完結済みの作品として登録</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-add" class="btn-sec">キャンセル</button>
+        <button type="button" id="btn-submit-new" class="btn-submit">本棚に並べる</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // Android Chrome でブラウザ枠なしの単体アプリ（WebAPK）としてインストール可能にする
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function() {});
+    (function() {
+      // ★ここにご自身の GAS ウェブアプリURL（/exec）を貼り付けてください
+      var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyOgOUtSd2fzc6JOPx8KUw3MkYG4L9iGlCRNXQtUdp6H1DfCRphp5uCW6CXCvDgNpPcnw/exec';
+
+      function callGas(action, args, onSuccess, onFailure) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: action, args: args || [] })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(json) {
+          if (json && json.ok) {
+            if (onSuccess) onSuccess(json.data);
+          } else {
+            throw new Error((json && json.error) ? json.error : 'API通信エラー');
+          }
+        })
+        .catch(function(err) {
+          if (onFailure) onFailure(err);
+        });
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+      }
+
+      var mangaData = [];
+      var currentFilter = 'ALL';
+      var currentPublisher = 'ALL';
+      var currentView = 'SHELF';
+      var editingManga = null;
+      var tempOwnedSet = new Set();
+      var maxDisplayTile = 1;
+
+      var spineGradients = [
+        'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)',
+        'linear-gradient(135deg, #059669 0%, #065f46 100%)',
+        'linear-gradient(135deg, #d97706 0%, #92400e 100%)',
+        'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)',
+        'linear-gradient(135deg, #db2777 0%, #9d174d 100%)',
+        'linear-gradient(135deg, #0891b2 0%, #155e75 100%)'
+      ];
+
+      function getColsCount() {
+        var w = window.innerWidth;
+        if (w >= 960) return 6;
+        if (w >= 720) return 5;
+        if (w >= 520) return 4;
+        return 3;
+      }
+
+      var resizeTimer = null;
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          if (currentView === 'SHELF' && mangaData.length > 0) {
+            renderView(mangaData);
+          }
+        }, 150);
       });
-    }
+
+      function showError(err) {
+        document.getElementById('loader').style.display = 'none';
+        var box = document.getElementById('error-box');
+        box.textContent = 'エラー: ' + ((err && err.message) ? err.message : String(err));
+        box.style.display = 'block';
+      }
+
+      function syncPreview(inputEl, imgEl) {
+        var url = inputEl.value.trim();
+        if (url && /^https?:\/\//i.test(url)) {
+          imgEl.src = url;
+          imgEl.style.display = 'block';
+        } else {
+          imgEl.style.display = 'none';
+          imgEl.src = '';
+        }
+      }
+
+      document.getElementById('edit-cover-url').oninput = function() {
+        syncPreview(this, document.getElementById('edit-cover-preview'));
+      };
+      document.getElementById('btn-clear-edit-cover').onclick = function() {
+        var inp = document.getElementById('edit-cover-url');
+        inp.value = '';
+        syncPreview(inp, document.getElementById('edit-cover-preview'));
+      };
+      document.getElementById('new-cover-url').oninput = function() {
+        syncPreview(this, document.getElementById('new-cover-preview'));
+      };
+
+      document.getElementById('btn-view-shelf').onclick = function() {
+        currentView = 'SHELF';
+        this.classList.add('active');
+        document.getElementById('btn-view-list').classList.remove('active');
+        renderView(mangaData);
+      };
+      document.getElementById('btn-view-list').onclick = function() {
+        currentView = 'LIST';
+        this.classList.add('active');
+        document.getElementById('btn-view-shelf').classList.remove('active');
+        renderView(mangaData);
+      };
+
+      document.getElementById('pub-filter').onchange = function() {
+        currentPublisher = this.value;
+        renderView(mangaData);
+      };
+
+      document.getElementById('btn-refresh-all').onclick = function() {
+        var btn = this;
+        btn.textContent = '取得中...';
+        btn.disabled = true;
+        callGas('refreshAllLatestInfo', [], function(data) {
+          btn.textContent = '🔄 最新刊更新';
+          btn.disabled = false;
+          renderView(data);
+        }, function(err) {
+          btn.textContent = '🔄 最新刊更新';
+          btn.disabled = false;
+          showError(err);
+        });
+      };
+
+      document.getElementById('btn-open-add').onclick = function() {
+        document.getElementById('new-isbn').value = '';
+        document.getElementById('new-title').value = '';
+        document.getElementById('new-owned').value = '';
+        document.getElementById('new-publisher').value = '';
+        document.getElementById('new-latest-vol').value = '';
+        document.getElementById('new-release-date').value = '';
+        document.getElementById('new-cover-url').value = '';
+        syncPreview(document.getElementById('new-cover-url'), document.getElementById('new-cover-preview'));
+        document.getElementById('new-is-completed').checked = false;
+        document.getElementById('isbn-status').style.display = 'none';
+        document.getElementById('btn-fill-all').style.display = 'none';
+        document.getElementById('add-modal').classList.add('open');
+      };
+
+      function closeAddModal() {
+        document.getElementById('add-modal').classList.remove('open');
+      }
+      document.getElementById('btn-close-add').onclick = closeAddModal;
+      document.getElementById('btn-cancel-add').onclick = closeAddModal;
+
+      document.getElementById('btn-lookup-isbn').onclick = function() {
+        var isbn = document.getElementById('new-isbn').value.trim();
+        if (!isbn) { alert('ISBNコードを入力してください'); return; }
+
+        var btn = this;
+        var statusEl = document.getElementById('isbn-status');
+        btn.textContent = '照会中...';
+        btn.disabled = true;
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#4f46e5';
+        statusEl.textContent = '書誌データベースから作品情報と出版社を取得中...';
+
+        callGas('lookupByISBN', [isbn], function(res) {
+          btn.textContent = '取得';
+          btn.disabled = false;
+          if (!res || !res.found) {
+            statusEl.style.color = '#e11d48';
+            statusEl.textContent = '該当する書籍が見つかりませんでした。下の欄に手入力してください。';
+            return;
+          }
+          statusEl.style.color = '#059669';
+          statusEl.textContent = '✓ ' + res.source + ' から取得しました';
+
+          document.getElementById('new-title').value = res.title;
+          if (res.publisher) {
+            document.getElementById('new-publisher').value = res.publisher;
+          }
+          if (res.volume) {
+            document.getElementById('new-latest-vol').value = res.volume;
+            var fillBtn = document.getElementById('btn-fill-all');
+            fillBtn.textContent = '1-' + res.volume + '巻を入力';
+            fillBtn.style.display = 'inline-block';
+          }
+          if (res.pubDate && /^\d{4}-\d{2}-\d{2}$/.test(res.pubDate)) {
+            document.getElementById('new-release-date').value = res.pubDate;
+          }
+          if (res.coverUrl) {
+            var coverInput = document.getElementById('new-cover-url');
+            coverInput.value = res.coverUrl;
+            syncPreview(coverInput, document.getElementById('new-cover-preview'));
+          }
+        }, function(err) {
+          btn.textContent = '取得';
+          btn.disabled = false;
+          statusEl.style.color = '#e11d48';
+          statusEl.textContent = (err && err.message) ? err.message : '取得に失敗しました';
+        });
+      };
+
+      document.getElementById('btn-fill-all').onclick = function() {
+        var vol = Number(document.getElementById('new-latest-vol').value);
+        if (vol > 0) {
+          document.getElementById('new-owned').value = vol === 1 ? '1' : ('1-' + vol);
+        }
+      };
+
+      document.getElementById('btn-submit-new').onclick = function() {
+        var title = document.getElementById('new-title').value.trim();
+        var owned = document.getElementById('new-owned').value.trim();
+        var publisher = document.getElementById('new-publisher').value.trim();
+        var latestVol = Number(document.getElementById('new-latest-vol').value) || 0;
+        var releaseDate = document.getElementById('new-release-date').value;
+        var coverUrl = document.getElementById('new-cover-url').value.trim();
+        var baseIsbn = document.getElementById('new-isbn').value.trim();
+        var isCompleted = document.getElementById('new-is-completed').checked;
+
+        if (!title) { alert('作品タイトルを入力してください'); return; }
+
+        var btn = this;
+        btn.textContent = '検索して本棚へ追加中...';
+        btn.disabled = true;
+
+        callGas('addNewManga', [title, owned, latestVol, releaseDate, coverUrl, baseIsbn, isCompleted, publisher], function(data) {
+          btn.textContent = '本棚に並べる';
+          btn.disabled = false;
+          closeAddModal();
+          renderView(data);
+        }, function(err) {
+          btn.textContent = '本棚に並べる';
+          btn.disabled = false;
+          showError(err);
+        });
+      };
+
+      document.getElementById('btn-close-grid').onclick = function() {
+        document.getElementById('grid-modal').classList.remove('open');
+        editingManga = null;
+      };
+      document.getElementById('btn-extra-tile').onclick = function() {
+        maxDisplayTile += 5;
+        renderGridTiles();
+      };
+      document.getElementById('btn-save-grid').onclick = function() {
+        if (!editingManga) return;
+        var id = editingManga.id;
+        var newArr = Array.from(tempOwnedSet);
+        var newLatest = Number(document.getElementById('edit-latest-vol').value) || 0;
+        var newDate = document.getElementById('edit-release-date').value;
+        var newIsbn = document.getElementById('edit-base-isbn').value.trim();
+        var newCompleted = document.getElementById('edit-is-completed').checked;
+        var newCover = document.getElementById('edit-cover-url').value.trim();
+        var newPublisher = document.getElementById('edit-publisher').value.trim();
+
+        document.getElementById('grid-modal').classList.remove('open');
+        document.getElementById('loader').style.display = 'block';
+        callGas('updateMangaDetails', [id, newArr, newLatest, newDate, newIsbn, newCompleted, newCover, newPublisher], renderView, showError);
+      };
+      document.getElementById('btn-delete-manga').onclick = function() {
+        if (!editingManga) return;
+        if (!confirm('「' + editingManga.title + '」を本棚から撤去しますか？')) return;
+        var id = editingManga.id;
+        document.getElementById('grid-modal').classList.remove('open');
+        document.getElementById('loader').style.display = 'block';
+        callGas('deleteManga', [id], renderView, showError);
+      };
+
+      var tabs = document.querySelectorAll('.filter-tab');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].onclick = function() {
+          currentFilter = this.getAttribute('data-filter');
+          for (var j = 0; j < tabs.length; j++) {
+            tabs[j].classList.toggle('active', tabs[j] === this);
+          }
+          renderView(mangaData);
+        };
+      }
+
+      function updatePublisherDropdown(data) {
+        var select = document.getElementById('pub-filter');
+        var pubs = new Set();
+        (data || []).forEach(function(m) {
+          if (m.publisher) pubs.add(m.publisher);
+        });
+        var prev = currentPublisher;
+        select.innerHTML = '<option value="ALL">🏢 全出版社</option>';
+        Array.from(pubs).sort().forEach(function(p) {
+          var opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = p;
+          select.appendChild(opt);
+        });
+        if (prev !== 'ALL' && pubs.has(prev)) {
+          select.value = prev;
+        } else {
+          select.value = 'ALL';
+          currentPublisher = 'ALL';
+        }
+      }
+
+      function getFilteredData(data) {
+        return (data || []).filter(function(m) {
+          if (currentPublisher !== 'ALL' && m.publisher !== currentPublisher) return false;
+          if (currentFilter === 'ACTION') return m.status === '歯抜けあり' || m.status === '未購入あり';
+          if (currentFilter === 'MISSING') return m.status === '歯抜けあり';
+          if (currentFilter === 'COMPLETED') return m.isCompleted;
+          return true;
+        });
+      }
+
+      function renderView(data) {
+        mangaData = data || [];
+        updatePublisherDropdown(mangaData);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('error-box').style.display = 'none';
+        var container = document.getElementById('manga-container');
+        container.innerHTML = '';
+
+        var filtered = getFilteredData(mangaData);
+        if (filtered.length === 0) {
+          container.innerHTML = '<div style="text-align:center;padding:50px 16px;color:#78716c;font-size:13px;">該当する本がありません</div>';
+          return;
+        }
+
+        if (currentView === 'SHELF') {
+          renderBookshelf(container, filtered);
+        } else {
+          renderList(container, filtered);
+        }
+      }
+
+      function renderBookshelf(container, filtered) {
+        var cols = getColsCount();
+        var wrapper = document.createElement('div');
+        wrapper.className = 'bookshelf-wrapper';
+        var cabinet = document.createElement('div');
+        cabinet.className = 'bookshelf-cabinet';
+
+        for (var i = 0; i < filtered.length; i += cols) {
+          var rowItems = filtered.slice(i, i + cols);
+
+          var shelfRow = document.createElement('div');
+          shelfRow.className = 'shelf-row';
+          shelfRow.style.setProperty('--cols', cols);
+
+          var shelfPlank = document.createElement('div');
+          shelfPlank.className = 'shelf-plank';
+          shelfPlank.style.setProperty('--cols', cols);
+
+          rowItems.forEach(function(m, idx) {
+            var slot = document.createElement('div');
+            slot.className = 'book-slot';
+            slot.onclick = function() { openGridModal(m); };
+
+            var book3d = document.createElement('div');
+            book3d.className = 'book-3d';
+
+            if (m.missingArr && m.missingArr.length > 0) {
+              var st = document.createElement('div');
+              st.className = 'book-sticky sticky-missing';
+              st.textContent = '抜け ' + m.missingStr;
+              book3d.appendChild(st);
+            } else if (m.latestVolume > m.maxOwned) {
+              var diff = m.latestVolume - m.maxOwned;
+              var st2 = document.createElement('div');
+              st2.className = 'book-sticky sticky-unbought';
+              st2.textContent = 'あと' + diff + '冊';
+              book3d.appendChild(st2);
+            } else if (m.isCompleted) {
+              var st3 = document.createElement('div');
+              st3.className = 'book-sticky sticky-done';
+              st3.textContent = '完結';
+              book3d.appendChild(st3);
+            } else if (m.status === '近日発売') {
+              var st4 = document.createElement('div');
+              st4.className = 'book-sticky sticky-soon';
+              st4.textContent = '新刊予定';
+              book3d.appendChild(st4);
+            }
+
+            var grad = spineGradients[(i + idx) % spineGradients.length];
+            var fallbackDiv = document.createElement('div');
+            fallbackDiv.className = 'book-fallback-cover';
+            fallbackDiv.style.background = grad;
+            fallbackDiv.innerHTML =
+              '<div class="book-fallback-title">' + m.title + '</div>' +
+              '<div class="book-fallback-vol">' + (m.isCompleted ? '全' : '最新') + m.latestVolume + '巻</div>';
+
+            if (m.coverUrl) {
+              var img = document.createElement('img');
+              img.src = m.coverUrl;
+              img.className = 'book-cover-img';
+              img.onerror = function() { img.replaceWith(fallbackDiv); };
+              book3d.appendChild(img);
+            } else {
+              book3d.appendChild(fallbackDiv);
+            }
+
+            var cap = document.createElement('div');
+            cap.className = 'book-caption-overlay';
+            var pubLine = m.publisher ? '<div class="book-cap-pub">' + m.publisher + '</div>' : '';
+            cap.innerHTML =
+              pubLine +
+              '<div class="book-cap-title">' + m.title + '</div>' +
+              '<div class="book-cap-sub">' +
+                '<span>所持:' + (m.ownedRaw || '0') + '</span>' +
+                '<span>/' + m.latestVolume + '巻</span>' +
+              '</div>';
+            book3d.appendChild(cap);
+
+            slot.appendChild(book3d);
+            shelfRow.appendChild(slot);
+
+            var labelWrap = document.createElement('div');
+            labelWrap.className = 'plank-label-wrap';
+            var pBtn = document.createElement('button');
+            pBtn.type = 'button';
+
+            if (m.missingArr && m.missingArr.length > 0) {
+              var firstMissing = m.missingArr[0];
+              pBtn.className = 'plank-btn missing';
+              pBtn.textContent = '＋' + firstMissing + '巻(抜け)';
+              pBtn.onclick = function(e) {
+                e.stopPropagation();
+                quickBuyVolume(m.id, firstMissing);
+              };
+            } else if (m.isCompleted && m.maxOwned >= m.latestVolume) {
+              pBtn.className = 'plank-btn done';
+              pBtn.textContent = '✓ 完結コンプ';
+              pBtn.onclick = function(e) {
+                e.stopPropagation();
+                openGridModal(m);
+              };
+            } else if (m.latestVolume > m.maxOwned) {
+              var nextVol = m.maxOwned + 1;
+              pBtn.className = 'plank-btn unbought';
+              pBtn.textContent = '＋' + nextVol + '巻を購入';
+              pBtn.onclick = function(e) {
+                e.stopPropagation();
+                quickBuyVolume(m.id, nextVol);
+              };
+            } else {
+              var nextVol2 = m.maxOwned + 1;
+              pBtn.className = 'plank-btn';
+              pBtn.textContent = '＋' + nextVol2 + '巻';
+              pBtn.onclick = function(e) {
+                e.stopPropagation();
+                quickBuyVolume(m.id, nextVol2);
+              };
+            }
+
+            labelWrap.appendChild(pBtn);
+            shelfPlank.appendChild(labelWrap);
+          });
+
+          cabinet.appendChild(shelfRow);
+          cabinet.appendChild(shelfPlank);
+        }
+
+        wrapper.appendChild(cabinet);
+        container.appendChild(wrapper);
+      }
+
+      function renderList(container, filtered) {
+        var listWrap = document.createElement('div');
+        listWrap.className = 'list-container';
+
+        filtered.forEach(function(m) {
+          var badgeCls = 'badge-ok';
+          if (m.status === '歯抜けあり') badgeCls = 'badge-missing';
+          else if (m.status === '未購入あり') badgeCls = 'badge-unbought';
+          else if (m.status === '近日発売') badgeCls = 'badge-soon';
+          else if (m.status === '完結済') badgeCls = 'badge-done';
+
+          var card = document.createElement('div');
+          card.className = 'card';
+          card.onclick = function() { openGridModal(m); };
+
+          var firstChar = m.title ? m.title.charAt(0) : '漫';
+          var fallbackEl = document.createElement('div');
+          fallbackEl.className = 'no-cover';
+          fallbackEl.textContent = firstChar;
+
+          if (m.coverUrl) {
+            var imgEl = document.createElement('img');
+            imgEl.src = m.coverUrl;
+            imgEl.className = 'cover';
+            imgEl.onerror = function() { imgEl.replaceWith(fallbackEl); };
+            card.appendChild(imgEl);
+          } else {
+            card.appendChild(fallbackEl);
+          }
+
+          var missingHtml = m.missingStr
+            ? '<div class="missing-alert">⚠️ 抜け巻: ' + m.missingStr + '巻</div>'
+            : '';
+
+          var releaseHtml = (!m.isCompleted && m.nextReleaseDate)
+            ? '<span class="release-date">発売: ' + m.nextReleaseDate + '</span>'
+            : '';
+
+          var pubBadge = m.publisher
+            ? '<span class="badge badge-pub">' + m.publisher + '</span>'
+            : '';
+
+          var compSubBadge = (m.isCompleted && m.status !== '完結済')
+            ? '<span class="badge badge-done">完結</span>'
+            : '';
+
+          var bodyDiv = document.createElement('div');
+          bodyDiv.className = 'card-body';
+          bodyDiv.innerHTML =
+            '<div class="badge-row"><span class="badge ' + badgeCls + '">' + m.status + '</span>' + pubBadge + compSubBadge + releaseHtml + '</div>' +
+            '<h3 class="card-title">' + m.title + '</h3>' +
+            '<div class="card-meta">所持: <b>' + (m.ownedRaw || 'なし') + '</b> / ' + (m.isCompleted ? '全' : '最新') + ': <b>' + m.latestVolume + '巻</b></div>' +
+            missingHtml;
+
+          var actionBtn = document.createElement('button');
+          actionBtn.type = 'button';
+          if (m.missingArr && m.missingArr.length > 0) {
+            var firstMissing = m.missingArr[0];
+            actionBtn.className = 'btn-quick missing';
+            actionBtn.textContent = '＋' + firstMissing + '巻(抜け)';
+            actionBtn.onclick = function(e) {
+              e.stopPropagation();
+              quickBuyVolume(m.id, firstMissing);
+            };
+          } else if (m.isCompleted && m.maxOwned >= m.latestVolume) {
+            actionBtn.className = 'btn-quick done';
+            actionBtn.textContent = 'コンプ済';
+            actionBtn.onclick = function(e) {
+              e.stopPropagation();
+              openGridModal(m);
+            };
+          } else {
+            var nextVol = m.maxOwned + 1;
+            actionBtn.className = 'btn-quick';
+            actionBtn.textContent = '＋' + nextVol + '巻';
+            actionBtn.onclick = function(e) {
+              e.stopPropagation();
+              quickBuyVolume(m.id, nextVol);
+            };
+          }
+
+          card.appendChild(bodyDiv);
+          card.appendChild(actionBtn);
+          listWrap.appendChild(card);
+        });
+
+        container.appendChild(listWrap);
+      }
+
+      function quickBuyVolume(id, volToAdd) {
+        var target = mangaData.find(function(m) { return m.id === id; });
+        if (!target) return;
+        var newSet = new Set(target.ownedArr);
+        newSet.add(volToAdd);
+        document.getElementById('loader').style.display = 'block';
+        callGas('updateOwnedVolumes', [id, Array.from(newSet)], renderView, showError);
+      }
+
+      function openGridModal(manga) {
+        editingManga = manga;
+        tempOwnedSet = new Set(manga.ownedArr);
+        maxDisplayTile = Math.max(manga.latestVolume, manga.maxOwned, 10);
+        document.getElementById('modal-title').textContent = manga.title;
+        document.getElementById('edit-latest-vol').value = manga.latestVolume || '';
+        document.getElementById('edit-release-date').value = manga.nextReleaseDate || '';
+        document.getElementById('edit-publisher').value = manga.publisher || '';
+        document.getElementById('edit-base-isbn').value = manga.baseIsbn || '';
+        document.getElementById('edit-is-completed').checked = Boolean(manga.isCompleted);
+
+        var coverInp = document.getElementById('edit-cover-url');
+        coverInp.value = manga.coverUrl || '';
+        syncPreview(coverInp, document.getElementById('edit-cover-preview'));
+
+        document.getElementById('grid-modal').classList.add('open');
+        renderGridTiles();
+      }
+
+      function renderGridTiles() {
+        var grid = document.getElementById('volume-grid');
+        grid.innerHTML = '';
+        var currentMaxOwned = tempOwnedSet.size > 0 ? Math.max.apply(null, Array.from(tempOwnedSet)) : 0;
+
+        for (var i = 1; i <= maxDisplayTile; i++) {
+          (function(vol) {
+            var isOwned = tempOwnedSet.has(vol);
+            var isMissing = !isOwned && vol < currentMaxOwned;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = vol;
+            btn.className = 'tile' + (isOwned ? ' owned' : (isMissing ? ' missing' : ''));
+            btn.onclick = function() {
+              if (tempOwnedSet.has(vol)) tempOwnedSet.delete(vol);
+              else tempOwnedSet.add(vol);
+              renderGridTiles();
+            };
+            grid.appendChild(btn);
+          })(i);
+        }
+        document.getElementById('modal-summary').textContent = '選択中: ' + tempOwnedSet.size + '冊（タップで切り替え）';
+      }
+
+      callGas('getMangaList', [], renderView, showError);
+    })();
   </script>
 </body>
 </html>
-
