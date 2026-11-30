@@ -471,21 +471,23 @@
       var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyOgOUtSd2fzc6JOPx8KUw3MkYG4L9iGlCRNXQtUdp6H1DfCRphp5uCW6CXCvDgNpPcnw/exec';
 
       function callGas(action, args, onSuccess, onFailure) {
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: action, args: args || [] })
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(json) {
-          if (json && json.ok) {
-            if (onSuccess) onSuccess(json.data);
-          } else {
-            throw new Error((json && json.error) ? json.error : 'API通信エラー');
-          }
-        })
-        .catch(function(err) {
-          if (onFailure) onFailure(err);
-        });
+        var url = GAS_API_URL
+          + '?action=' + encodeURIComponent(action)
+          + '&args=' + encodeURIComponent(JSON.stringify(args || []))
+          + '&_t=' + Date.now();
+
+        fetch(url)
+          .then(function(res) { return res.json(); })
+          .then(function(json) {
+            if (json && json.ok) {
+              if (onSuccess) onSuccess(json.data);
+            } else {
+              throw new Error((json && json.error) ? json.error : 'API通信エラー');
+            }
+          })
+          .catch(function(err) {
+            if (onFailure) onFailure(err);
+          });
       }
 
       if ('serviceWorker' in navigator) {
