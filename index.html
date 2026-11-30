@@ -471,24 +471,42 @@
       var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyOgOUtSd2fzc6JOPx8KUw3MkYG4L9iGlCRNXQtUdp6H1DfCRphp5uCW6CXCvDgNpPcnw/exec';
 
       function callGas(action, args, onSuccess, onFailure) {
-        var url = GAS_API_URL
+        var cbName = '_gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        var script = document.createElement('script');
+        var timer = setTimeout(function() {
+          cleanup();
+          if (onFailure) onFailure(new Error('通信がタイムアウトしました。GASの公開設定（全員）とURLを確認してください。'));
+        }, 25000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (window[cbName]) delete window[cbName];
+          if (script && script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(json) {
+          cleanup();
+          if (json && json.ok) {
+            if (onSuccess) onSuccess(json.data);
+          } else {
+            if (onFailure) onFailure(new Error((json && json.error) ? json.error : 'API通信エラー'));
+          }
+        };
+
+        script.onerror = function() {
+          cleanup();
+          if (onFailure) onFailure(new Error('GASへの接続に失敗しました。GASのデプロイURLとアクセス権限（全員）を確認してください。'));
+        };
+
+        script.src = GAS_API_URL
           + '?action=' + encodeURIComponent(action)
           + '&args=' + encodeURIComponent(JSON.stringify(args || []))
+          + '&callback=' + encodeURIComponent(cbName)
           + '&_t=' + Date.now();
 
-        fetch(url)
-          .then(function(res) { return res.json(); })
-          .then(function(json) {
-            if (json && json.ok) {
-              if (onSuccess) onSuccess(json.data);
-            } else {
-              throw new Error((json && json.error) ? json.error : 'API通信エラー');
-            }
-          })
-          .catch(function(err) {
-            if (onFailure) onFailure(err);
-          });
+        document.body.appendChild(script);
       }
+
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
